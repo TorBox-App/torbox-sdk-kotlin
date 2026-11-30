@@ -4,7 +4,7 @@
 ## Properties
 | Name | Type | Description | Notes |
 | ------------ | ------------- | ------------- | ------------- |
-| **id** | **kotlin.Long** |  |  [optional] |
+| **id** | **kotlin.Long** |  |  |
 | **authId** | **kotlin.String** |  |  [optional] |
 | **server** | [**java.math.BigDecimal**](java.math.BigDecimal.md) |  |  [optional] |
 | **hash** | **kotlin.String** |  |  [optional] |

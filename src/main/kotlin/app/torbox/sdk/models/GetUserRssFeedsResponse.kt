@@ -23,7 +23,6 @@
 
 package app.torbox.sdk.models
 
-import app.torbox.sdk.models.GetUserRssFeedsResponseDataInner
 
 import com.google.gson.annotations.SerializedName
 
@@ -47,7 +46,7 @@ data class GetUserRssFeedsResponse (
     val error: kotlin.String? = null,
 
     @SerializedName("data")
-    val `data`: kotlin.collections.List<GetUserRssFeedsResponseDataInner>? = null
+    val `data`: kotlin.Any? = null
 
 ) {
 

@@ -4,7 +4,7 @@
 ## Properties
 | Name | Type | Description | Notes |
 | ------------ | ------------- | ------------- | ------------- |
-| **id** | **kotlin.Long** |  |  [optional] |
+| **id** | **kotlin.Long** |  |  |
 | **createdAt** | **kotlin.String** |  |  [optional] |
 | **updatedAt** | **kotlin.String** |  |  [optional] |
 | **authId** | **kotlin.String** |  |  [optional] |
@@ -16,7 +16,7 @@
 | **eta** | [**java.math.BigDecimal**](java.math.BigDecimal.md) |  |  [optional] |
 | **progress** | [**java.math.BigDecimal**](java.math.BigDecimal.md) |  |  [optional] |
 | **propertySize** | **kotlin.Long** |  |  [optional] |
-| **downloadId** | **kotlin.String** |  |  [optional] |
+| **downloadId** | **kotlin.Long** |  |  [optional] |
 | **files** | [**kotlin.collections.List&lt;GetTorrentListResponseDataInnerFilesInner&gt;**](GetTorrentListResponseDataInnerFilesInner.md) |  |  [optional] |
 | **active** | **kotlin.Boolean** |  |  [optional] |
 | **cached** | **kotlin.Boolean** |  |  [optional] |

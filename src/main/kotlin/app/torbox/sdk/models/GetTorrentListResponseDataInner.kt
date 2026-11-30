@@ -73,7 +73,7 @@ import com.google.gson.annotations.SerializedName
 data class GetTorrentListResponseDataInner (
 
     @SerializedName("id")
-    val id: kotlin.Long? = null,
+    val id: kotlin.Long,
 
     @SerializedName("auth_id")
     val authId: kotlin.String? = null,

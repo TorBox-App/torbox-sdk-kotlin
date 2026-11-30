@@ -23,7 +23,6 @@
 
 package app.torbox.sdk.models
 
-import app.torbox.sdk.models.GetTorrentListResponseDataInner
 
 import com.google.gson.annotations.SerializedName
 
@@ -47,7 +46,7 @@ data class GetTorrentListResponse (
     val error: kotlin.String? = null,
 
     @SerializedName("data")
-    val `data`: kotlin.collections.List<GetTorrentListResponseDataInner>? = null
+    val `data`: kotlin.Any? = null
 
 ) {
 

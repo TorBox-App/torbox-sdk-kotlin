@@ -414,11 +414,11 @@ apiInstance.accessTokenProvider = { "" }
 
 <a id="getWebDownloadList"></a>
 # **getWebDownloadList**
-> GetWebDownloadListResponse getWebDownloadList(id, bypassCache, offset, limit, files, active)
+> GetWebDownloadListResponse getWebDownloadList(id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size)
 
 Get Web Download List
 
-### Overview  Gets the user&#39;s web download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live web downloads.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+### Overview  Gets the user&#39;s web download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live web downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of web downloads. With an &#x60;id&#x60;, it is that one web download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a web download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a web download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;downloading&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching web downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; web downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a web download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;cached&#x60;, &#x60;unpacking&#x60;, &#x60;decrypting&#x60;, &#x60;validating&#x60;, &#x60;transcoding&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, and failures named after the hoster, such as &#x60;failed (Mediafire Download)&#x60;.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns web downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A web download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
 
 ### Example
 ```kotlin
@@ -427,14 +427,24 @@ Get Web Download List
 //import app.torbox.sdk.models.*
 
 val apiInstance = WebDownloadsApi()
-val id : kotlin.Long = 789 // kotlin.Long | Determines the torrent requested, will return an object rather than list. Optional.
+val id : kotlin.Long = 789 // kotlin.Long | Determines the web download requested, will return an object rather than list. Filters are ignored. Optional.
 val bypassCache : kotlin.Boolean = true // kotlin.Boolean | Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls.
-val offset : kotlin.Long = 789 // kotlin.Long | Determines the offset of items to get from the database. Default is 0. Optional.
-val limit : kotlin.Long = 789 // kotlin.Long | Determines the number of items to recieve per request. Default is 1000. Optional.
+val offset : kotlin.Long = 789 // kotlin.Long | Determines the offset of items to get from the database. With filters, it skips that many matching web downloads. Default is 0. Optional.
+val limit : kotlin.Long = 789 // kotlin.Long | Determines the number of items to recieve per request. Default is 1000. Without filters, up to one more item may be returned. Optional.
 val files : kotlin.Boolean = true // kotlin.Boolean | Exclude files from response. Optional
-val active : kotlin.Boolean = true // kotlin.Boolean | Shows only active downloads. Optional
+val active : kotlin.Boolean = true // kotlin.Boolean | Shows only active (true) or only inactive (false) downloads. Optional.
+val cached : kotlin.Boolean = true // kotlin.Boolean | Shows only cached (true) or only uncached (false) web downloads. Optional.
+val airlocked : kotlin.Boolean = true // kotlin.Boolean | Shows only airlocked (true) or only not airlocked (false) web downloads. Optional.
+val hasTags : kotlin.Boolean = true // kotlin.Boolean | Shows only web downloads with at least one tag (true), or with no tags (false). Optional.
+val tag : kotlin.collections.List<kotlin.String> =  // kotlin.collections.List<kotlin.String> | Shows only web downloads with these tags, ignoring case. Repeat it for several tags. Optional.
+val tagMatch : kotlin.String = tagMatch_example // kotlin.String | How several tags match. `any` (the default) needs one of them, `all` needs every one. Optional.
+val downloadState : kotlin.collections.List<kotlin.String> =  // kotlin.collections.List<kotlin.String> | Shows only web downloads in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional.
+val progress : kotlin.collections.List<kotlin.String> =  // kotlin.collections.List<kotlin.String> | Shows only web downloads whose progress, from 0 to 1, passes every comparison given. Each value is `op:number`. Repeat it to combine comparisons, for example `progress=gte:0.5&progress=lt:1`. Optional.
+val downloadSpeed : kotlin.collections.List<kotlin.String> =  // kotlin.collections.List<kotlin.String> | Shows only web downloads whose download speed, in bytes per second, passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons. Optional.
+val eta : kotlin.collections.List<kotlin.String> =  // kotlin.collections.List<kotlin.String> | Shows only web downloads whose ETA, in seconds, passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons, for example `eta=gte:60&eta=lt:3600`. Optional.
+val size : kotlin.collections.List<kotlin.String> =  // kotlin.collections.List<kotlin.String> | Shows only web downloads whose size, in bytes, passes every comparison given. Each value is `op:number`, with a whole number. Repeat it to combine comparisons. Optional.
 try {
-    val result : GetWebDownloadListResponse = apiInstance.getWebDownloadList(id, bypassCache, offset, limit, files, active)
+    val result : GetWebDownloadListResponse = apiInstance.getWebDownloadList(id, bypassCache, offset, limit, files, active, cached, airlocked, hasTags, tag, tagMatch, downloadState, progress, downloadSpeed, eta, size)
     println(result)
 } catch (e: ClientException) {
     println("4xx response calling WebDownloadsApi#getWebDownloadList")
@@ -448,12 +458,22 @@ try {
 ### Parameters
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **id** | **kotlin.Long**| Determines the torrent requested, will return an object rather than list. Optional. | [optional] |
+| **id** | **kotlin.Long**| Determines the web download requested, will return an object rather than list. Filters are ignored. Optional. | [optional] |
 | **bypassCache** | **kotlin.Boolean**| Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. | [optional] [default to false] |
-| **offset** | **kotlin.Long**| Determines the offset of items to get from the database. Default is 0. Optional. | [optional] [default to 0L] |
-| **limit** | **kotlin.Long**| Determines the number of items to recieve per request. Default is 1000. Optional. | [optional] [default to 1000L] |
+| **offset** | **kotlin.Long**| Determines the offset of items to get from the database. With filters, it skips that many matching web downloads. Default is 0. Optional. | [optional] [default to 0L] |
+| **limit** | **kotlin.Long**| Determines the number of items to recieve per request. Default is 1000. Without filters, up to one more item may be returned. Optional. | [optional] [default to 1000L] |
 | **files** | **kotlin.Boolean**| Exclude files from response. Optional | [optional] [default to true] |
-| **active** | **kotlin.Boolean**| Shows only active downloads. Optional | [optional] |
+| **active** | **kotlin.Boolean**| Shows only active (true) or only inactive (false) downloads. Optional. | [optional] |
+| **cached** | **kotlin.Boolean**| Shows only cached (true) or only uncached (false) web downloads. Optional. | [optional] |
+| **airlocked** | **kotlin.Boolean**| Shows only airlocked (true) or only not airlocked (false) web downloads. Optional. | [optional] |
+| **hasTags** | **kotlin.Boolean**| Shows only web downloads with at least one tag (true), or with no tags (false). Optional. | [optional] |
+| **tag** | [**kotlin.collections.List&lt;kotlin.String&gt;**](kotlin.String.md)| Shows only web downloads with these tags, ignoring case. Repeat it for several tags. Optional. | [optional] |
+| **tagMatch** | **kotlin.String**| How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. | [optional] [default to TagMatch.any] [enum: any, all] |
+| **downloadState** | [**kotlin.collections.List&lt;kotlin.String&gt;**](kotlin.String.md)| Shows only web downloads in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. | [optional] |
+| **progress** | [**kotlin.collections.List&lt;kotlin.String&gt;**](kotlin.String.md)| Shows only web downloads whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. | [optional] |
+| **downloadSpeed** | [**kotlin.collections.List&lt;kotlin.String&gt;**](kotlin.String.md)| Shows only web downloads whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. | [optional] |
+| **eta** | [**kotlin.collections.List&lt;kotlin.String&gt;**](kotlin.String.md)| Shows only web downloads whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. | [optional] |
+| **size** | [**kotlin.collections.List&lt;kotlin.String&gt;**](kotlin.String.md)| Shows only web downloads whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. | [optional] |
 
 ### Return type
 

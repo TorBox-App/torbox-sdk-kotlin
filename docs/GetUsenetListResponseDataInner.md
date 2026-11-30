@@ -4,7 +4,7 @@
 ## Properties
 | Name | Type | Description | Notes |
 | ------------ | ------------- | ------------- | ------------- |
-| **id** | **kotlin.Long** |  |  [optional] |
+| **id** | **kotlin.Long** |  |  |
 | **createdAt** | **kotlin.String** |  |  [optional] |
 | **updatedAt** | **kotlin.String** |  |  [optional] |
 | **authId** | **kotlin.String** |  |  [optional] |

@@ -59,7 +59,7 @@ import com.google.gson.annotations.SerializedName
 data class GetWebDownloadListResponseDataInner (
 
     @SerializedName("id")
-    val id: kotlin.Long? = null,
+    val id: kotlin.Long,
 
     @SerializedName("created_at")
     val createdAt: kotlin.String? = null,
@@ -95,7 +95,7 @@ data class GetWebDownloadListResponseDataInner (
     val propertySize: kotlin.Long? = null,
 
     @SerializedName("download_id")
-    val downloadId: kotlin.String? = null,
+    val downloadId: kotlin.Long? = null,
 
     @SerializedName("files")
     val files: kotlin.collections.List<GetTorrentListResponseDataInnerFilesInner>? = null,

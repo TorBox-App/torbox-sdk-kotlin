@@ -1013,15 +1013,49 @@ open class TorrentsApi(basePath: kotlin.String = defaultBasePath, client: Call.F
     }
 
     /**
+     * enum for parameter tagMatch
+     */
+     enum class TagMatchGetTorrentList(val value: kotlin.String) {
+         @SerializedName(value = "any") any("any"),
+         @SerializedName(value = "all") all("all");
+
+        /**
+         * Override [toString()] to avoid using the enum variable name as the value, and instead use
+         * the actual value defined in the API spec file.
+         *
+         * This solves a problem when the variable name and its value are different, and ensures that
+         * the client sends the correct enum values to the server always.
+         */
+        override fun toString(): kotlin.String = "$value"
+     }
+
+    /**
      * GET /v1/api/torrents/mylist
      * Get Torrent List
-     * ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Authorization  Requires an API key using the Authorization Bearer Header. 
-     * @param id Determines the torrent requested, will return an object rather than list. Optional. (optional)
+     * ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of torrents. With an &#x60;id&#x60;, it is that one torrent as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+     * @param id Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)
      * @param bypassCache Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)
-     * @param offset Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0L)
+     * @param offset Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional, default to 0L)
      * @param limit Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000L)
      * @param files Exclude files from response. Optional (optional, default to true)
-     * @param active Shows only active downloads. Optional (optional)
+     * @param active Shows only active (true) or only inactive (false) downloads. Optional. (optional)
+     * @param cached Shows only cached (true) or only uncached (false) torrents. Optional. (optional)
+     * @param airlocked Shows only airlocked (true) or only not airlocked (false) torrents. Optional. (optional)
+     * @param hasTags Shows only torrents with at least one tag (true), or with no tags (false). Optional. (optional)
+     * @param tag Shows only torrents with these tags, ignoring case. Repeat it for several tags. Optional. (optional)
+     * @param tagMatch How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to TagMatch.any)
+     * @param downloadState Shows only torrents in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)
+     * @param progress Shows only torrents whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)
+     * @param downloadSpeed Shows only torrents whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param eta Shows only torrents whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)
+     * @param size Shows only torrents whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param `private` Shows only private (true) or only public (false) torrents. Optional. (optional)
+     * @param seed Shows only torrents set to keep seeding after they complete (true), or not (false). Optional. (optional)
+     * @param hasMagnet Shows only torrents added with a magnet link (true), or without one (false). Optional. (optional)
+     * @param seeds Shows only torrents whose number of seeds passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param peers Shows only torrents whose number of peers passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param uploadSpeed Shows only torrents whose upload speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param ratio Shows only torrents whose ratio passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;ratio&#x3D;gte:1&#x60;. Optional. (optional)
      * @return GetTorrentListResponse
      * @throws IllegalStateException If the request is not correctly configured
      * @throws IOException Rethrows the OkHttp execute method exception
@@ -1031,8 +1065,8 @@ open class TorrentsApi(basePath: kotlin.String = defaultBasePath, client: Call.F
      */
     @Suppress("UNCHECKED_CAST")
     @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
-    fun getTorrentList(id: kotlin.Long? = null, bypassCache: kotlin.Boolean? = false, offset: kotlin.Long? = 0L, limit: kotlin.Long? = 1000L, files: kotlin.Boolean? = true, active: kotlin.Boolean? = null) : GetTorrentListResponse {
-        val localVarResponse = getTorrentListWithHttpInfo(id = id, bypassCache = bypassCache, offset = offset, limit = limit, files = files, active = active)
+    fun getTorrentList(id: kotlin.Long? = null, bypassCache: kotlin.Boolean? = false, offset: kotlin.Long? = 0L, limit: kotlin.Long? = 1000L, files: kotlin.Boolean? = true, active: kotlin.Boolean? = null, cached: kotlin.Boolean? = null, airlocked: kotlin.Boolean? = null, hasTags: kotlin.Boolean? = null, tag: kotlin.collections.List<kotlin.String>? = null, tagMatch: TagMatchGetTorrentList? = TagMatchGetTorrentList.any, downloadState: kotlin.collections.List<kotlin.String>? = null, progress: kotlin.collections.List<kotlin.String>? = null, downloadSpeed: kotlin.collections.List<kotlin.String>? = null, eta: kotlin.collections.List<kotlin.String>? = null, size: kotlin.collections.List<kotlin.String>? = null, `private`: kotlin.Boolean? = null, seed: kotlin.Boolean? = null, hasMagnet: kotlin.Boolean? = null, seeds: kotlin.collections.List<kotlin.String>? = null, peers: kotlin.collections.List<kotlin.String>? = null, uploadSpeed: kotlin.collections.List<kotlin.String>? = null, ratio: kotlin.collections.List<kotlin.String>? = null) : GetTorrentListResponse {
+        val localVarResponse = getTorrentListWithHttpInfo(id = id, bypassCache = bypassCache, offset = offset, limit = limit, files = files, active = active, cached = cached, airlocked = airlocked, hasTags = hasTags, tag = tag, tagMatch = tagMatch, downloadState = downloadState, progress = progress, downloadSpeed = downloadSpeed, eta = eta, size = size, `private` = `private`, seed = seed, hasMagnet = hasMagnet, seeds = seeds, peers = peers, uploadSpeed = uploadSpeed, ratio = ratio)
 
         return when (localVarResponse.responseType) {
             ResponseType.Success -> (localVarResponse as Success<*>).data as GetTorrentListResponse
@@ -1052,21 +1086,38 @@ open class TorrentsApi(basePath: kotlin.String = defaultBasePath, client: Call.F
     /**
      * GET /v1/api/torrents/mylist
      * Get Torrent List
-     * ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Authorization  Requires an API key using the Authorization Bearer Header. 
-     * @param id Determines the torrent requested, will return an object rather than list. Optional. (optional)
+     * ### Overview  Gets the user&#39;s torrent list. This gives you the needed information to perform other torrent actions. This information only gets updated every 600 seconds, or when the _Request Update On Torrent_ request is sent to the _relay API_.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of torrents. With an &#x60;id&#x60;, it is that one torrent as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. A torrent added from a torrent file or from the cache has no &#x60;magnet&#x60;, &#x60;files&#x60; is &#x60;null&#x60; until the download has finished, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;: an &#x60;md5&#x60; is only computed for a zipped download.  #### Download States:  - \&quot;downloading\&quot; -&gt; The torrent is currently downloading.  - \&quot;uploading\&quot; -&gt; The torrent is currently seeding.  - \&quot;stalled (no seeds)\&quot; -&gt; The torrent is trying to download, but there are no seeds connected to download from.  - \&quot;paused\&quot; -&gt; The torrent is paused.  - \&quot;completed\&quot; -&gt; The torrent is completely downloaded. Do not use this for download completion status.  - \&quot;cached\&quot; -&gt; The torrent is cached from the server.  - \&quot;metaDL\&quot; -&gt; The torrent is downloading metadata from the hoard.  - \&quot;checkingResumeData\&quot; -&gt; The torrent is checking resumable data.   All other statuses are basic qBittorrent states. [Check out here for the full list](https://github.com/qbittorrent/qBittorrent/wiki/WebUI-API-(qBittorrent-4.1)#torrent-management).  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a torrent is returned only when it matches all of them. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching torrents, so a filtered request returns at most &#x60;limit&#x60; torrents.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a torrent needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60;, &#x60;size&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60; and &#x60;ratio&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns torrents with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; and &#x60;ratio&#x60; accept decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A torrent with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+     * @param id Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)
      * @param bypassCache Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)
-     * @param offset Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0L)
+     * @param offset Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional, default to 0L)
      * @param limit Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000L)
      * @param files Exclude files from response. Optional (optional, default to true)
-     * @param active Shows only active downloads. Optional (optional)
+     * @param active Shows only active (true) or only inactive (false) downloads. Optional. (optional)
+     * @param cached Shows only cached (true) or only uncached (false) torrents. Optional. (optional)
+     * @param airlocked Shows only airlocked (true) or only not airlocked (false) torrents. Optional. (optional)
+     * @param hasTags Shows only torrents with at least one tag (true), or with no tags (false). Optional. (optional)
+     * @param tag Shows only torrents with these tags, ignoring case. Repeat it for several tags. Optional. (optional)
+     * @param tagMatch How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to TagMatch.any)
+     * @param downloadState Shows only torrents in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)
+     * @param progress Shows only torrents whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)
+     * @param downloadSpeed Shows only torrents whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param eta Shows only torrents whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)
+     * @param size Shows only torrents whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param `private` Shows only private (true) or only public (false) torrents. Optional. (optional)
+     * @param seed Shows only torrents set to keep seeding after they complete (true), or not (false). Optional. (optional)
+     * @param hasMagnet Shows only torrents added with a magnet link (true), or without one (false). Optional. (optional)
+     * @param seeds Shows only torrents whose number of seeds passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param peers Shows only torrents whose number of peers passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param uploadSpeed Shows only torrents whose upload speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param ratio Shows only torrents whose ratio passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;ratio&#x3D;gte:1&#x60;. Optional. (optional)
      * @return ApiResponse<GetTorrentListResponse?>
      * @throws IllegalStateException If the request is not correctly configured
      * @throws IOException Rethrows the OkHttp execute method exception
      */
     @Suppress("UNCHECKED_CAST")
     @Throws(IllegalStateException::class, IOException::class)
-    fun getTorrentListWithHttpInfo(id: kotlin.Long?, bypassCache: kotlin.Boolean?, offset: kotlin.Long?, limit: kotlin.Long?, files: kotlin.Boolean?, active: kotlin.Boolean?) : ApiResponse<GetTorrentListResponse?> {
-        val localVariableConfig = getTorrentListRequestConfig(id = id, bypassCache = bypassCache, offset = offset, limit = limit, files = files, active = active)
+    fun getTorrentListWithHttpInfo(id: kotlin.Long?, bypassCache: kotlin.Boolean?, offset: kotlin.Long?, limit: kotlin.Long?, files: kotlin.Boolean?, active: kotlin.Boolean?, cached: kotlin.Boolean?, airlocked: kotlin.Boolean?, hasTags: kotlin.Boolean?, tag: kotlin.collections.List<kotlin.String>?, tagMatch: TagMatchGetTorrentList?, downloadState: kotlin.collections.List<kotlin.String>?, progress: kotlin.collections.List<kotlin.String>?, downloadSpeed: kotlin.collections.List<kotlin.String>?, eta: kotlin.collections.List<kotlin.String>?, size: kotlin.collections.List<kotlin.String>?, `private`: kotlin.Boolean?, seed: kotlin.Boolean?, hasMagnet: kotlin.Boolean?, seeds: kotlin.collections.List<kotlin.String>?, peers: kotlin.collections.List<kotlin.String>?, uploadSpeed: kotlin.collections.List<kotlin.String>?, ratio: kotlin.collections.List<kotlin.String>?) : ApiResponse<GetTorrentListResponse?> {
+        val localVariableConfig = getTorrentListRequestConfig(id = id, bypassCache = bypassCache, offset = offset, limit = limit, files = files, active = active, cached = cached, airlocked = airlocked, hasTags = hasTags, tag = tag, tagMatch = tagMatch, downloadState = downloadState, progress = progress, downloadSpeed = downloadSpeed, eta = eta, size = size, `private` = `private`, seed = seed, hasMagnet = hasMagnet, seeds = seeds, peers = peers, uploadSpeed = uploadSpeed, ratio = ratio)
 
         return request<Unit, GetTorrentListResponse>(
             localVariableConfig
@@ -1076,15 +1127,32 @@ open class TorrentsApi(basePath: kotlin.String = defaultBasePath, client: Call.F
     /**
      * To obtain the request config of the operation getTorrentList
      *
-     * @param id Determines the torrent requested, will return an object rather than list. Optional. (optional)
+     * @param id Determines the torrent requested, will return an object rather than list. Filters are ignored. Optional. (optional)
      * @param bypassCache Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)
-     * @param offset Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0L)
+     * @param offset Determines the offset of items to get from the database. With filters, it skips that many matching torrents. Default is 0. Optional. (optional, default to 0L)
      * @param limit Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000L)
      * @param files Exclude files from response. Optional (optional, default to true)
-     * @param active Shows only active downloads. Optional (optional)
+     * @param active Shows only active (true) or only inactive (false) downloads. Optional. (optional)
+     * @param cached Shows only cached (true) or only uncached (false) torrents. Optional. (optional)
+     * @param airlocked Shows only airlocked (true) or only not airlocked (false) torrents. Optional. (optional)
+     * @param hasTags Shows only torrents with at least one tag (true), or with no tags (false). Optional. (optional)
+     * @param tag Shows only torrents with these tags, ignoring case. Repeat it for several tags. Optional. (optional)
+     * @param tagMatch How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to TagMatch.any)
+     * @param downloadState Shows only torrents in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)
+     * @param progress Shows only torrents whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)
+     * @param downloadSpeed Shows only torrents whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param eta Shows only torrents whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)
+     * @param size Shows only torrents whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param `private` Shows only private (true) or only public (false) torrents. Optional. (optional)
+     * @param seed Shows only torrents set to keep seeding after they complete (true), or not (false). Optional. (optional)
+     * @param hasMagnet Shows only torrents added with a magnet link (true), or without one (false). Optional. (optional)
+     * @param seeds Shows only torrents whose number of seeds passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param peers Shows only torrents whose number of peers passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param uploadSpeed Shows only torrents whose upload speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param ratio Shows only torrents whose ratio passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;ratio&#x3D;gte:1&#x60;. Optional. (optional)
      * @return RequestConfig
      */
-    fun getTorrentListRequestConfig(id: kotlin.Long?, bypassCache: kotlin.Boolean?, offset: kotlin.Long?, limit: kotlin.Long?, files: kotlin.Boolean?, active: kotlin.Boolean?) : RequestConfig<Unit> {
+    fun getTorrentListRequestConfig(id: kotlin.Long?, bypassCache: kotlin.Boolean?, offset: kotlin.Long?, limit: kotlin.Long?, files: kotlin.Boolean?, active: kotlin.Boolean?, cached: kotlin.Boolean?, airlocked: kotlin.Boolean?, hasTags: kotlin.Boolean?, tag: kotlin.collections.List<kotlin.String>?, tagMatch: TagMatchGetTorrentList?, downloadState: kotlin.collections.List<kotlin.String>?, progress: kotlin.collections.List<kotlin.String>?, downloadSpeed: kotlin.collections.List<kotlin.String>?, eta: kotlin.collections.List<kotlin.String>?, size: kotlin.collections.List<kotlin.String>?, `private`: kotlin.Boolean?, seed: kotlin.Boolean?, hasMagnet: kotlin.Boolean?, seeds: kotlin.collections.List<kotlin.String>?, peers: kotlin.collections.List<kotlin.String>?, uploadSpeed: kotlin.collections.List<kotlin.String>?, ratio: kotlin.collections.List<kotlin.String>?) : RequestConfig<Unit> {
         val localVariableBody = null
         val localVariableQuery: MultiValueMap = mutableMapOf<kotlin.String, kotlin.collections.List<kotlin.String>>()
             .apply {
@@ -1105,6 +1173,57 @@ open class TorrentsApi(basePath: kotlin.String = defaultBasePath, client: Call.F
                 }
                 if (active != null) {
                     put("active", listOf(active.toString()))
+                }
+                if (cached != null) {
+                    put("cached", listOf(cached.toString()))
+                }
+                if (airlocked != null) {
+                    put("airlocked", listOf(airlocked.toString()))
+                }
+                if (hasTags != null) {
+                    put("has_tags", listOf(hasTags.toString()))
+                }
+                if (tag != null) {
+                    put("tag", toMultiValue(tag.toList(), "multi"))
+                }
+                if (tagMatch != null) {
+                    put("tag_match", listOf(tagMatch.value))
+                }
+                if (downloadState != null) {
+                    put("download_state", toMultiValue(downloadState.toList(), "multi"))
+                }
+                if (progress != null) {
+                    put("progress", toMultiValue(progress.toList(), "multi"))
+                }
+                if (downloadSpeed != null) {
+                    put("download_speed", toMultiValue(downloadSpeed.toList(), "multi"))
+                }
+                if (eta != null) {
+                    put("eta", toMultiValue(eta.toList(), "multi"))
+                }
+                if (size != null) {
+                    put("size", toMultiValue(size.toList(), "multi"))
+                }
+                if (`private` != null) {
+                    put("private", listOf(`private`.toString()))
+                }
+                if (seed != null) {
+                    put("seed", listOf(seed.toString()))
+                }
+                if (hasMagnet != null) {
+                    put("has_magnet", listOf(hasMagnet.toString()))
+                }
+                if (seeds != null) {
+                    put("seeds", toMultiValue(seeds.toList(), "multi"))
+                }
+                if (peers != null) {
+                    put("peers", toMultiValue(peers.toList(), "multi"))
+                }
+                if (uploadSpeed != null) {
+                    put("upload_speed", toMultiValue(uploadSpeed.toList(), "multi"))
+                }
+                if (ratio != null) {
+                    put("ratio", toMultiValue(ratio.toList(), "multi"))
                 }
             }
         val localVariableHeaders: MutableMap<String, String> = mutableMapOf()

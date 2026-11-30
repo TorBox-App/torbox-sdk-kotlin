@@ -744,15 +744,42 @@ open class UsenetApi(basePath: kotlin.String = defaultBasePath, client: Call.Fac
     }
 
     /**
+     * enum for parameter tagMatch
+     */
+     enum class TagMatchGetUsenetList(val value: kotlin.String) {
+         @SerializedName(value = "any") any("any"),
+         @SerializedName(value = "all") all("all");
+
+        /**
+         * Override [toString()] to avoid using the enum variable name as the value, and instead use
+         * the actual value defined in the API spec file.
+         *
+         * This solves a problem when the variable name and its value are different, and ensures that
+         * the client sends the correct enum values to the server always.
+         */
+        override fun toString(): kotlin.String = "$value"
+     }
+
+    /**
      * GET /v1/api/usenet/mylist
      * Get Usenet List
-     * ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
-     * @param id Determines the usenet download requested, will return an object rather than list. Optional. (optional)
+     * ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+     * @param id Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional. (optional)
      * @param bypassCache Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)
-     * @param offset Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0L)
-     * @param limit Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000L)
+     * @param offset Determines the offset of items to get from the database. With filters, it skips that many matching usenet downloads. Default is 0. Optional. (optional, default to 0L)
+     * @param limit Determines the number of items to recieve per request. Default is 1000. Without filters, up to one more item may be returned. Optional. (optional, default to 1000L)
      * @param files Exclude files from response. Optional (optional, default to true)
-     * @param active Shows only active downloads. Optional (optional)
+     * @param active Shows only active (true) or only inactive (false) downloads. Optional. (optional)
+     * @param cached Shows only cached (true) or only uncached (false) usenet downloads. Optional. (optional)
+     * @param airlocked Shows only airlocked (true) or only not airlocked (false) usenet downloads. Optional. (optional)
+     * @param hasTags Shows only usenet downloads with at least one tag (true), or with no tags (false). Optional. (optional)
+     * @param tag Shows only usenet downloads with these tags, ignoring case. Repeat it for several tags. Optional. (optional)
+     * @param tagMatch How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to TagMatch.any)
+     * @param downloadState Shows only usenet downloads in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)
+     * @param progress Shows only usenet downloads whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)
+     * @param downloadSpeed Shows only usenet downloads whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param eta Shows only usenet downloads whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)
+     * @param size Shows only usenet downloads whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
      * @return GetUsenetListResponse
      * @throws IllegalStateException If the request is not correctly configured
      * @throws IOException Rethrows the OkHttp execute method exception
@@ -762,8 +789,8 @@ open class UsenetApi(basePath: kotlin.String = defaultBasePath, client: Call.Fac
      */
     @Suppress("UNCHECKED_CAST")
     @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
-    fun getUsenetList(id: kotlin.Long? = null, bypassCache: kotlin.Boolean? = false, offset: kotlin.Long? = 0L, limit: kotlin.Long? = 1000L, files: kotlin.Boolean? = true, active: kotlin.Boolean? = null) : GetUsenetListResponse {
-        val localVarResponse = getUsenetListWithHttpInfo(id = id, bypassCache = bypassCache, offset = offset, limit = limit, files = files, active = active)
+    fun getUsenetList(id: kotlin.Long? = null, bypassCache: kotlin.Boolean? = false, offset: kotlin.Long? = 0L, limit: kotlin.Long? = 1000L, files: kotlin.Boolean? = true, active: kotlin.Boolean? = null, cached: kotlin.Boolean? = null, airlocked: kotlin.Boolean? = null, hasTags: kotlin.Boolean? = null, tag: kotlin.collections.List<kotlin.String>? = null, tagMatch: TagMatchGetUsenetList? = TagMatchGetUsenetList.any, downloadState: kotlin.collections.List<kotlin.String>? = null, progress: kotlin.collections.List<kotlin.String>? = null, downloadSpeed: kotlin.collections.List<kotlin.String>? = null, eta: kotlin.collections.List<kotlin.String>? = null, size: kotlin.collections.List<kotlin.String>? = null) : GetUsenetListResponse {
+        val localVarResponse = getUsenetListWithHttpInfo(id = id, bypassCache = bypassCache, offset = offset, limit = limit, files = files, active = active, cached = cached, airlocked = airlocked, hasTags = hasTags, tag = tag, tagMatch = tagMatch, downloadState = downloadState, progress = progress, downloadSpeed = downloadSpeed, eta = eta, size = size)
 
         return when (localVarResponse.responseType) {
             ResponseType.Success -> (localVarResponse as Success<*>).data as GetUsenetListResponse
@@ -783,21 +810,31 @@ open class UsenetApi(basePath: kotlin.String = defaultBasePath, client: Call.Fac
     /**
      * GET /v1/api/usenet/mylist
      * Get Usenet List
-     * ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
-     * @param id Determines the usenet download requested, will return an object rather than list. Optional. (optional)
+     * ### Overview  Gets the user&#39;s usenet download list. This gives you the needed information to perform other usenet actions. Unlike Torrents, this information is updated on its own every 5 seconds for live usenet downloads.  Without an &#x60;id&#x60;, the &#x60;data&#x60; key is a list of usenet downloads. With an &#x60;id&#x60;, it is that one usenet download as an object, not a list of one.  A field that has no value is &#x60;null&#x60;. The by id example shows as &#x60;null&#x60; every field of a usenet download that can be, and inside &#x60;files&#x60; both &#x60;md5&#x60; and &#x60;opensubtitles_hash&#x60; can be &#x60;null&#x60;.  ### Filtering  Every filter is optional. With none set, the list works as before. Several filters combine with AND: a usenet download is returned only when it matches all of them, for example &#x60;?download_state&#x3D;failed&amp;size&#x3D;gt:1073741824&#x60;. &#x60;offset&#x60; and &#x60;limit&#x60; then page through the matching usenet downloads.  - Without filters, the list may return one more item than &#x60;limit&#x60; (&#x60;limit + 1&#x60;). With a filter set it returns at most &#x60;limit&#x60; usenet downloads.  - &#x60;tag&#x60; can be repeated (&#x60;?tag&#x3D;favorite&amp;tag&#x3D;important&#x60;). With &#x60;tag_match&#x3D;any&#x60;, the default, a usenet download needs at least one of the tags. With &#x60;tag_match&#x3D;all&#x60; it needs every one of them. Tags are compared ignoring case.  - &#x60;download_state&#x60; can be repeated, and matches the whole state exactly, ignoring case. Give the full text, for example &#x60;failed (uploading)&#x60;: &#x60;failed&#x60; alone does not match it. Common states are &#x60;downloading&#x60;, &#x60;queued&#x60;, &#x60;paused&#x60;, &#x60;fetching&#x60;, &#x60;extracting&#x60;, &#x60;verifying&#x60;, &#x60;repairing&#x60;, &#x60;processing&#x60;, &#x60;completed&#x60;, &#x60;cached&#x60;, &#x60;missing&#x60;, &#x60;expired&#x60;, &#x60;reported missing&#x60;, &#x60;failed&#x60;, &#x60;failed (encrypted)&#x60;, &#x60;failed (uploading)&#x60;, and other &#x60;failed (&lt;reason&gt;)&#x60; states.  - The number filters (&#x60;progress&#x60;, &#x60;download_speed&#x60;, &#x60;eta&#x60; and &#x60;size&#x60;) take &#x60;op:number&#x60; values, where &#x60;op&#x60; is &#x60;gt&#x60; (greater than), &#x60;gte&#x60; (at least), &#x60;lt&#x60; (less than), &#x60;lte&#x60; (at most) or &#x60;eq&#x60; (equal to). Repeat a filter to combine comparisons: &#x60;?eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60; returns usenet downloads with an ETA of at least one minute and under one hour. Every comparison must hold. &#x60;progress&#x60; accepts decimals (&#x60;progress&#x3D;gte:0.5&#x60;); the other filters take whole numbers. A usenet download with no value for the field never matches. &#x60;eq&#x60; compares decimals exactly, so on &#x60;progress&#x60; it is meant for &#x60;eq:0&#x60; and &#x60;eq:1&#x60;.  - Bounds that contradict each other, such as &#x60;progress&#x3D;gt:0.9&amp;progress&#x3D;lt:0.1&#x60;, return an empty list.  - Filtered results come from a cache and can be up to 300 seconds old, or 3 seconds old with &#x60;bypass_cache&#x3D;true&#x60;.  - &#x60;id&#x60; ignores every filter.  - Torrent-only filters (&#x60;private&#x60;, &#x60;seed&#x60;, &#x60;has_magnet&#x60;, &#x60;seeds&#x60;, &#x60;peers&#x60;, &#x60;upload_speed&#x60;, &#x60;ratio&#x60;) do not apply here and are ignored.  - A value of the wrong type, such as &#x60;size&#x3D;gt:abc&#x60;, &#x60;size&#x3D;100&#x60; (no operator), &#x60;size&#x3D;gt:1.5&#x60; (a decimal for a whole-number field) or &#x60;tag_match&#x3D;some&#x60;, returns a 422 response in FastAPI&#39;s validation error format (&#x60;{\&quot;detail\&quot;: [...]}&#x60;), not the usual response.  ### Authorization  Requires an API key using the Authorization Bearer Header. 
+     * @param id Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional. (optional)
      * @param bypassCache Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)
-     * @param offset Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0L)
-     * @param limit Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000L)
+     * @param offset Determines the offset of items to get from the database. With filters, it skips that many matching usenet downloads. Default is 0. Optional. (optional, default to 0L)
+     * @param limit Determines the number of items to recieve per request. Default is 1000. Without filters, up to one more item may be returned. Optional. (optional, default to 1000L)
      * @param files Exclude files from response. Optional (optional, default to true)
-     * @param active Shows only active downloads. Optional (optional)
+     * @param active Shows only active (true) or only inactive (false) downloads. Optional. (optional)
+     * @param cached Shows only cached (true) or only uncached (false) usenet downloads. Optional. (optional)
+     * @param airlocked Shows only airlocked (true) or only not airlocked (false) usenet downloads. Optional. (optional)
+     * @param hasTags Shows only usenet downloads with at least one tag (true), or with no tags (false). Optional. (optional)
+     * @param tag Shows only usenet downloads with these tags, ignoring case. Repeat it for several tags. Optional. (optional)
+     * @param tagMatch How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to TagMatch.any)
+     * @param downloadState Shows only usenet downloads in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)
+     * @param progress Shows only usenet downloads whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)
+     * @param downloadSpeed Shows only usenet downloads whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param eta Shows only usenet downloads whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)
+     * @param size Shows only usenet downloads whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
      * @return ApiResponse<GetUsenetListResponse?>
      * @throws IllegalStateException If the request is not correctly configured
      * @throws IOException Rethrows the OkHttp execute method exception
      */
     @Suppress("UNCHECKED_CAST")
     @Throws(IllegalStateException::class, IOException::class)
-    fun getUsenetListWithHttpInfo(id: kotlin.Long?, bypassCache: kotlin.Boolean?, offset: kotlin.Long?, limit: kotlin.Long?, files: kotlin.Boolean?, active: kotlin.Boolean?) : ApiResponse<GetUsenetListResponse?> {
-        val localVariableConfig = getUsenetListRequestConfig(id = id, bypassCache = bypassCache, offset = offset, limit = limit, files = files, active = active)
+    fun getUsenetListWithHttpInfo(id: kotlin.Long?, bypassCache: kotlin.Boolean?, offset: kotlin.Long?, limit: kotlin.Long?, files: kotlin.Boolean?, active: kotlin.Boolean?, cached: kotlin.Boolean?, airlocked: kotlin.Boolean?, hasTags: kotlin.Boolean?, tag: kotlin.collections.List<kotlin.String>?, tagMatch: TagMatchGetUsenetList?, downloadState: kotlin.collections.List<kotlin.String>?, progress: kotlin.collections.List<kotlin.String>?, downloadSpeed: kotlin.collections.List<kotlin.String>?, eta: kotlin.collections.List<kotlin.String>?, size: kotlin.collections.List<kotlin.String>?) : ApiResponse<GetUsenetListResponse?> {
+        val localVariableConfig = getUsenetListRequestConfig(id = id, bypassCache = bypassCache, offset = offset, limit = limit, files = files, active = active, cached = cached, airlocked = airlocked, hasTags = hasTags, tag = tag, tagMatch = tagMatch, downloadState = downloadState, progress = progress, downloadSpeed = downloadSpeed, eta = eta, size = size)
 
         return request<Unit, GetUsenetListResponse>(
             localVariableConfig
@@ -807,15 +844,25 @@ open class UsenetApi(basePath: kotlin.String = defaultBasePath, client: Call.Fac
     /**
      * To obtain the request config of the operation getUsenetList
      *
-     * @param id Determines the usenet download requested, will return an object rather than list. Optional. (optional)
+     * @param id Determines the usenet download requested, will return an object rather than list. Filters are ignored. Optional. (optional)
      * @param bypassCache Allows you to bypass the cached data, and always get fresh information. Useful if constantly querying for fresh download stats. Otherwise, we request that you save our database a few calls. (optional, default to false)
-     * @param offset Determines the offset of items to get from the database. Default is 0. Optional. (optional, default to 0L)
-     * @param limit Determines the number of items to recieve per request. Default is 1000. Optional. (optional, default to 1000L)
+     * @param offset Determines the offset of items to get from the database. With filters, it skips that many matching usenet downloads. Default is 0. Optional. (optional, default to 0L)
+     * @param limit Determines the number of items to recieve per request. Default is 1000. Without filters, up to one more item may be returned. Optional. (optional, default to 1000L)
      * @param files Exclude files from response. Optional (optional, default to true)
-     * @param active Shows only active downloads. Optional (optional)
+     * @param active Shows only active (true) or only inactive (false) downloads. Optional. (optional)
+     * @param cached Shows only cached (true) or only uncached (false) usenet downloads. Optional. (optional)
+     * @param airlocked Shows only airlocked (true) or only not airlocked (false) usenet downloads. Optional. (optional)
+     * @param hasTags Shows only usenet downloads with at least one tag (true), or with no tags (false). Optional. (optional)
+     * @param tag Shows only usenet downloads with these tags, ignoring case. Repeat it for several tags. Optional. (optional)
+     * @param tagMatch How several tags match. &#x60;any&#x60; (the default) needs one of them, &#x60;all&#x60; needs every one. Optional. (optional, default to TagMatch.any)
+     * @param downloadState Shows only usenet downloads in one of these download states. Exact match, ignoring case. Repeat it for several states. Optional. (optional)
+     * @param progress Shows only usenet downloads whose progress, from 0 to 1, passes every comparison given. Each value is &#x60;op:number&#x60;. Repeat it to combine comparisons, for example &#x60;progress&#x3D;gte:0.5&amp;progress&#x3D;lt:1&#x60;. Optional. (optional)
+     * @param downloadSpeed Shows only usenet downloads whose download speed, in bytes per second, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
+     * @param eta Shows only usenet downloads whose ETA, in seconds, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons, for example &#x60;eta&#x3D;gte:60&amp;eta&#x3D;lt:3600&#x60;. Optional. (optional)
+     * @param size Shows only usenet downloads whose size, in bytes, passes every comparison given. Each value is &#x60;op:number&#x60;, with a whole number. Repeat it to combine comparisons. Optional. (optional)
      * @return RequestConfig
      */
-    fun getUsenetListRequestConfig(id: kotlin.Long?, bypassCache: kotlin.Boolean?, offset: kotlin.Long?, limit: kotlin.Long?, files: kotlin.Boolean?, active: kotlin.Boolean?) : RequestConfig<Unit> {
+    fun getUsenetListRequestConfig(id: kotlin.Long?, bypassCache: kotlin.Boolean?, offset: kotlin.Long?, limit: kotlin.Long?, files: kotlin.Boolean?, active: kotlin.Boolean?, cached: kotlin.Boolean?, airlocked: kotlin.Boolean?, hasTags: kotlin.Boolean?, tag: kotlin.collections.List<kotlin.String>?, tagMatch: TagMatchGetUsenetList?, downloadState: kotlin.collections.List<kotlin.String>?, progress: kotlin.collections.List<kotlin.String>?, downloadSpeed: kotlin.collections.List<kotlin.String>?, eta: kotlin.collections.List<kotlin.String>?, size: kotlin.collections.List<kotlin.String>?) : RequestConfig<Unit> {
         val localVariableBody = null
         val localVariableQuery: MultiValueMap = mutableMapOf<kotlin.String, kotlin.collections.List<kotlin.String>>()
             .apply {
@@ -836,6 +883,36 @@ open class UsenetApi(basePath: kotlin.String = defaultBasePath, client: Call.Fac
                 }
                 if (active != null) {
                     put("active", listOf(active.toString()))
+                }
+                if (cached != null) {
+                    put("cached", listOf(cached.toString()))
+                }
+                if (airlocked != null) {
+                    put("airlocked", listOf(airlocked.toString()))
+                }
+                if (hasTags != null) {
+                    put("has_tags", listOf(hasTags.toString()))
+                }
+                if (tag != null) {
+                    put("tag", toMultiValue(tag.toList(), "multi"))
+                }
+                if (tagMatch != null) {
+                    put("tag_match", listOf(tagMatch.value))
+                }
+                if (downloadState != null) {
+                    put("download_state", toMultiValue(downloadState.toList(), "multi"))
+                }
+                if (progress != null) {
+                    put("progress", toMultiValue(progress.toList(), "multi"))
+                }
+                if (downloadSpeed != null) {
+                    put("download_speed", toMultiValue(downloadSpeed.toList(), "multi"))
+                }
+                if (eta != null) {
+                    put("eta", toMultiValue(eta.toList(), "multi"))
+                }
+                if (size != null) {
+                    put("size", toMultiValue(size.toList(), "multi"))
                 }
             }
         val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
