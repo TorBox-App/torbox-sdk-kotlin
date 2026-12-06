@@ -6,7 +6,7 @@ plugins {
 }
 
 group = 'app.torbox'
-version = '9.3.2026113002'
+version = '9.3.2026120601'
 
 repositories {
     mavenCentral()

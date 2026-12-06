@@ -41,7 +41,6 @@ import app.torbox.sdk.models.GetTokenFromDeviceCodeProcessResponse
 import app.torbox.sdk.models.GetTransactionsResponse
 import app.torbox.sdk.models.GetUserDataResponse
 import app.torbox.sdk.models.GetUserStatsResponse
-import app.torbox.sdk.models.HTTPValidationError
 import app.torbox.sdk.models.RefreshApiTokenResponse
 import app.torbox.sdk.models.RefreshTokenSchema
 import app.torbox.sdk.models.StartDeviceCodeAuthorizationProcessResponse

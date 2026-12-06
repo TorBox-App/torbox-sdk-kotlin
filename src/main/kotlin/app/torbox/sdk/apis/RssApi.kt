@@ -35,7 +35,6 @@ import app.torbox.sdk.models.ControlRssFeedResponse
 import app.torbox.sdk.models.EditRssFeedResponse
 import app.torbox.sdk.models.GetRssFeedItemsResponse
 import app.torbox.sdk.models.GetUserRssFeedsResponse
-import app.torbox.sdk.models.HTTPValidationError
 import app.torbox.sdk.models.ModifyRss
 
 import com.google.gson.annotations.SerializedName

@@ -32,7 +32,7 @@ import com.google.gson.annotations.SerializedName
  * @param success False when the request failed. A list with nothing to return answers `ITEM_NOT_FOUND` with `success` true: the request worked, there is no data.
  * @param error The error code, such as `BAD_TOKEN`. Listed in the introduction.
  * @param detail What went wrong, in words.
- * @param `data` Extra data for some errors, usually null.
+ * @param `data` Extra data for some errors, usually null. For `VALIDATION_ERROR` it is the list of problems, each with `loc`, `msg` and `type`.
  */
 
 
@@ -50,7 +50,7 @@ data class ApiError (
     @SerializedName("detail")
     val detail: kotlin.String,
 
-    /* Extra data for some errors, usually null. */
+    /* Extra data for some errors, usually null. For `VALIDATION_ERROR` it is the list of problems, each with `loc`, `msg` and `type`. */
     @SerializedName("data")
     val `data`: kotlin.Any? = null
 
