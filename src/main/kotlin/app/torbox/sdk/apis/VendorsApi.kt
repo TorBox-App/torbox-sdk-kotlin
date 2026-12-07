@@ -31,6 +31,7 @@ import app.torbox.sdk.models.ApiError
 import app.torbox.sdk.models.GetVendorAccountResponse
 import app.torbox.sdk.models.GetVendorUserResponse
 import app.torbox.sdk.models.GetVendorUsersResponse
+import app.torbox.sdk.models.HTTPValidationError
 import app.torbox.sdk.models.RefreshVendorUsersResponse
 import app.torbox.sdk.models.RegisterVendorResponse
 import app.torbox.sdk.models.RegisterVendorUserResponse

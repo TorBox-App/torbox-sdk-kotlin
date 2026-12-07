@@ -31,6 +31,7 @@ import app.torbox.sdk.models.ApiError
 import app.torbox.sdk.models.ControlQueuedDownload
 import app.torbox.sdk.models.ControlQueuedDownloadsResponse
 import app.torbox.sdk.models.GetQueuedDownloadsResponse
+import app.torbox.sdk.models.HTTPValidationError
 
 import com.google.gson.annotations.SerializedName
 

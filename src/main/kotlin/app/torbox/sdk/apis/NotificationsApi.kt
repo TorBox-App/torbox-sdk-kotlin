@@ -31,6 +31,7 @@ import app.torbox.sdk.models.ApiError
 import app.torbox.sdk.models.ClearAllNotificationsResponse
 import app.torbox.sdk.models.ClearSingleNotificationResponse
 import app.torbox.sdk.models.GetNotificationFeedResponse
+import app.torbox.sdk.models.HTTPValidationError
 import app.torbox.sdk.models.SendTestNotificationResponse
 
 import com.google.gson.annotations.SerializedName

@@ -33,6 +33,7 @@ import app.torbox.sdk.models.GetChangelogsJsonResponse
 import app.torbox.sdk.models.GetSpeedtestFilesResponse
 import app.torbox.sdk.models.GetStatsResponse
 import app.torbox.sdk.models.GetUpStatusResponse
+import app.torbox.sdk.models.HTTPValidationError
 
 import com.google.gson.annotations.SerializedName
 
