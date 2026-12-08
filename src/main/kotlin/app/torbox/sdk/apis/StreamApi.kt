@@ -30,7 +30,6 @@ import okhttp3.HttpUrl
 import app.torbox.sdk.models.ApiError
 import app.torbox.sdk.models.CreateStreamResponse
 import app.torbox.sdk.models.GetStreamDataResponse
-import app.torbox.sdk.models.HTTPValidationError
 
 import com.google.gson.annotations.SerializedName
 

@@ -39,7 +39,6 @@ import app.torbox.sdk.models.GetAllJobsByHashResponse
 import app.torbox.sdk.models.GetAllJobsResponse
 import app.torbox.sdk.models.GetOauthIntegrationsResponse
 import app.torbox.sdk.models.GetSpecificJobResponse
-import app.torbox.sdk.models.HTTPValidationError
 import app.torbox.sdk.models.LinkDiscordRolesResponse
 import app.torbox.sdk.models.LinkedRolesData
 import app.torbox.sdk.models.OAuthRegisterRequest

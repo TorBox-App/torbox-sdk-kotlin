@@ -33,7 +33,6 @@ import app.torbox.sdk.models.ControlTagResponse
 import app.torbox.sdk.models.EditTag
 import app.torbox.sdk.models.EditTagResponse
 import app.torbox.sdk.models.GetTagsResponse
-import app.torbox.sdk.models.HTTPValidationError
 
 import com.google.gson.annotations.SerializedName
 

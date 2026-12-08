@@ -5,7 +5,7 @@ Kotlin/JVM client for the [TorBox API](https://api-docs.torbox.app). Requires Ja
 ```kotlin
 // build.gradle.kts
 repositories { mavenCentral() }
-dependencies { implementation("app.torbox:torbox-sdk:9.3.2026120701") }
+dependencies { implementation("app.torbox:torbox-sdk:9.3.2026120800") }
 ```
 
 ```kotlin

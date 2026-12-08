@@ -32,7 +32,6 @@ import app.torbox.sdk.models.ChatRequest
 import app.torbox.sdk.models.DeleteAssistantConversationResponse
 import app.torbox.sdk.models.DeleteAssistantConversationsResponse
 import app.torbox.sdk.models.GetAssistantUsageResponse
-import app.torbox.sdk.models.HTTPValidationError
 import app.torbox.sdk.models.ListAssistantConversationsResponse
 import app.torbox.sdk.models.ReadAssistantConversationResponse
 
